@@ -1,0 +1,35 @@
+# English message catalog (nicksnyder/go-i18n v2, TOML format).
+"app.title" = "Reimbursement"
+
+"nav.my_requests" = "My Requests"
+"nav.approvals" = "Approvals"
+"nav.export" = "Payment Run"
+"nav.admin" = "Admin"
+"nav.logout" = "Sign out"
+
+"login.title" = "Sign in"
+"login.username" = "Username"
+"login.password" = "Password"
+"login.submit" = "Sign in"
+"login.error" = "Invalid username or password."
+
+"flash.logged_out" = "You have been signed out."
+"flash.locale_changed" = "Language updated."
+
+"dashboard.title" = "My Requests"
+"dashboard.empty" = "You have no requests yet."
+"dashboard.new" = "New request"
+
+"common.title" = "Title"
+"common.status" = "Status"
+"common.total" = "Total"
+"common.created" = "Created"
+"common.actions" = "Actions"
+
+"status.draft" = "Draft"
+"status.submitted" = "Submitted"
+"status.awaiting_finance" = "Awaiting finance"
+"status.approved" = "Approved"
+"status.rejected" = "Rejected"
+"status.paid" = "Paid"
+"status.cancelled" = "Cancelled"

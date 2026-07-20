@@ -1,0 +1,35 @@
+# Thai message catalog (nicksnyder/go-i18n v2, TOML format).
+"app.title" = "ระบบเบิกจ่าย"
+
+"nav.my_requests" = "คำขอของฉัน"
+"nav.approvals" = "รออนุมัติ"
+"nav.export" = "รอบจ่ายเงิน"
+"nav.admin" = "ผู้ดูแลระบบ"
+"nav.logout" = "ออกจากระบบ"
+
+"login.title" = "เข้าสู่ระบบ"
+"login.username" = "ชื่อผู้ใช้"
+"login.password" = "รหัสผ่าน"
+"login.submit" = "เข้าสู่ระบบ"
+"login.error" = "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง"
+
+"flash.logged_out" = "ออกจากระบบเรียบร้อยแล้ว"
+"flash.locale_changed" = "เปลี่ยนภาษาเรียบร้อยแล้ว"
+
+"dashboard.title" = "คำขอของฉัน"
+"dashboard.empty" = "ยังไม่มีคำขอ"
+"dashboard.new" = "สร้างคำขอใหม่"
+
+"common.title" = "หัวข้อ"
+"common.status" = "สถานะ"
+"common.total" = "ยอดรวม"
+"common.created" = "วันที่สร้าง"
+"common.actions" = "การดำเนินการ"
+
+"status.draft" = "ฉบับร่าง"
+"status.submitted" = "ส่งแล้ว"
+"status.awaiting_finance" = "รอการเงิน"
+"status.approved" = "อนุมัติแล้ว"
+"status.rejected" = "ถูกปฏิเสธ"
+"status.paid" = "จ่ายแล้ว"
+"status.cancelled" = "ยกเลิกแล้ว"
