@@ -1,0 +1,12 @@
+{{define "content"}}
+{{$loc := .Locale}}
+<div class="page-head">
+  <h1>{{t $loc "error.page_title"}}</h1>
+</div>
+<div class="card error-page">
+  <p class="muted">{{.Message}}</p>
+  <div class="actions-bar">
+    <a class="btn secondary" href="/requests">{{t $loc "nav.my_requests"}}</a>
+  </div>
+</div>
+{{end}}

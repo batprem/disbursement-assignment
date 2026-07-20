@@ -1,0 +1,3 @@
+# PostgreSQL with a DB-enforced append-only audit table
+
+Request state lives in normal relational tables in PostgreSQL; the Audit Trail is a dedicated audit table written in the same transaction as every state change, with UPDATE and DELETE blocked at the database level (trigger and/or revoked grants) so immutability does not depend on application discipline. We considered event sourcing (audit events as the source of truth), which gives a stronger guarantee, but rejected it as disproportionate build effort for the pilot; the append-only table satisfies IT/audit's "nothing quietly editable" requirement while keeping the data model conventional and query-friendly.

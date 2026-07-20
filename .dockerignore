@@ -1,0 +1,11 @@
+.git/
+.env
+*.log
+specs/
+docs/
+assignments-materials/
+.claude/
+.agents/
+.specify/
+database-admin/seed/*.local.*
+**/.DS_Store

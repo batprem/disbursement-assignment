@@ -1,0 +1,59 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${DB_NAME:-disbursement}
+      POSTGRES_USER: ${DB_ADMIN_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:-postgres}
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+      - ./database-admin/seed:/docker-entrypoint-initdb.d/seed:ro
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_ADMIN_USER:-postgres} -d ${DB_NAME:-disbursement}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  migrate:
+    image: migrate/migrate:v4.17.1
+    volumes:
+      - ./database-admin/migrations:/migrations:ro
+    command:
+      [
+        "-path=/migrations",
+        "-database=postgres://${DB_ADMIN_USER:-postgres}:${DB_ADMIN_PASSWORD:-postgres}@db:5432/${DB_NAME:-disbursement}?sslmode=disable",
+        "up",
+      ]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  app:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      LISTEN_ADDR: ":8080"
+      DATABASE_URL: ${DATABASE_URL:-postgres://${DB_ADMIN_USER:-postgres}:${DB_ADMIN_PASSWORD:-postgres}@db:5432/${DB_NAME:-disbursement}?sslmode=disable}
+      SESSION_SECRET: ${SESSION_SECRET:?set in .env}
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_FROM: ${SMTP_FROM:-disbursement@example.co.th}
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8080}
+      DEV_MODE: ${DEV_MODE:-false}
+    ports:
+      - "8080:8080"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  # Local-dev mail capture; replace SMTP_HOST/PORT with the company relay in production.
+  mailpit:
+    image: axllent/mailpit:v1.20
+    ports:
+      - "8025:8025"
+
+volumes:
+  dbdata:

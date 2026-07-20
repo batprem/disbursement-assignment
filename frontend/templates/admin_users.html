@@ -1,0 +1,40 @@
+{{define "content"}}
+{{$loc := .Locale}}
+<div class="page-head">
+  <h1>{{t $loc "admin.users_title"}}</h1>
+  <div class="actions-bar">
+    <a class="btn" href="/admin/users/new">{{t $loc "admin.new_user"}}</a>
+    <a class="btn secondary" href="/admin/settings">{{t $loc "admin.settings_title"}}</a>
+  </div>
+</div>
+{{if .Users}}
+<table>
+  <thead>
+    <tr>
+      <th>{{t $loc "admin.username"}}</th>
+      <th>{{t $loc "admin.display_name"}}</th>
+      <th>{{t $loc "admin.email"}}</th>
+      <th>{{t $loc "admin.role"}}</th>
+      <th>{{t $loc "admin.manager"}}</th>
+      <th>{{t $loc "admin.active"}}</th>
+      <th>{{t $loc "common.actions"}}</th>
+    </tr>
+  </thead>
+  <tbody>
+    {{range .Users}}
+    <tr>
+      <td>{{.User.Username}}</td>
+      <td>{{.User.DisplayName}}</td>
+      <td>{{.User.Email}}</td>
+      <td>{{t $loc (printf "role.%s" .User.Role)}}</td>
+      <td>{{if .ManagerName}}{{.ManagerName}}{{else}}<span class="muted">—</span>{{end}}</td>
+      <td>{{if .User.Active}}{{t $loc "admin.yes"}}{{else}}<span class="muted">{{t $loc "admin.no"}}</span>{{end}}</td>
+      <td><a href="/admin/users/{{.User.ID}}">{{t $loc "request.edit"}}</a></td>
+    </tr>
+    {{end}}
+  </tbody>
+</table>
+{{else}}
+<div class="card muted">{{t $loc "admin.no_users"}}</div>
+{{end}}
+{{end}}

@@ -1,0 +1,16 @@
+{{define "content"}}
+<div class="login-box card">
+  <h1>{{t .Locale "login.title"}}</h1>
+  {{if .Error}}<p class="field-error">{{t .Locale "login.error"}}</p>{{end}}
+  <form method="post" action="/login">
+    {{.CSRFField}}
+    <label for="username">{{t .Locale "login.username"}}</label>
+    <input id="username" name="username" type="text" autocomplete="username" value="{{.Username}}" autofocus required>
+    <label for="password">{{t .Locale "login.password"}}</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required>
+    <div class="actions">
+      <button type="submit">{{t .Locale "login.submit"}}</button>
+    </div>
+  </form>
+</div>
+{{end}}

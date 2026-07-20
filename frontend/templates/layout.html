@@ -1,0 +1,35 @@
+{{define "layout"}}<!doctype html>
+<html lang="{{.Locale}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Title}} · {{t .Locale "app.title"}}</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/htmx.min.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/">{{t .Locale "app.title"}}</a>
+  <nav>
+    {{if .User}}
+      <a href="/requests">{{t .Locale "nav.my_requests"}}</a>
+      {{if .User.IsApprover}}<a href="/approvals">{{t .Locale "nav.approvals"}}{{if gt .PendingCount 0}} <span class="badge">{{.PendingCount}}</span>{{end}}</a>{{end}}
+      {{if .User.IsFinance}}<a href="/exports/payment-run">{{t .Locale "nav.export"}}</a>{{end}}
+      {{if .User.IsAdmin}}<a href="/admin/users">{{t .Locale "nav.admin"}}</a>{{end}}
+    {{end}}
+  </nav>
+  <div class="topbar-right">
+    <form method="post" action="/locale">
+      {{.CSRFField}}
+      <button class="link" name="locale" value="{{if eq .Locale "th"}}en{{else}}th{{end}}">{{if eq .Locale "th"}}EN{{else}}ไทย{{end}}</button>
+    </form>
+    {{if .User}}
+      <span class="who">{{.User.DisplayName}}</span>
+      <form method="post" action="/logout">{{.CSRFField}}<button class="link">{{t .Locale "nav.logout"}}</button></form>
+    {{end}}
+  </div>
+</header>
+{{with .Flash}}<div class="flash flash-{{.Kind}}">{{.Message}}</div>{{end}}
+<main>{{template "content" .}}</main>
+</body>
+</html>{{end}}

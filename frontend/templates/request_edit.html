@@ -1,0 +1,49 @@
+{{define "content"}}
+{{$loc := .Locale}}
+<div class="page-head">
+  <h1>{{t $loc "request.edit_title"}}</h1>
+  <a class="btn secondary" href="/requests/{{.Request.ID}}">{{t $loc "common.back"}}</a>
+</div>
+
+<div class="card">
+  <form method="post" action="/requests/{{.Request.ID}}">
+    {{.CSRFField}}
+    <label for="title">{{t $loc "common.title"}}</label>
+    <input id="title" name="title" type="text" value="{{.Request.Title}}" required>
+    <label for="note">{{t $loc "request.note"}}</label>
+    <textarea id="note" name="note" rows="3">{{.Request.Note}}</textarea>
+    <div class="actions">
+      <button type="submit">{{t $loc "request.save"}}</button>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <h2>{{t $loc "line.heading"}}</h2>
+  {{template "lines" .}}
+
+  <form class="line-form" method="post" action="/requests/{{.Request.ID}}/lines"
+        hx-post="/requests/{{.Request.ID}}/lines" hx-target="#lines" hx-swap="outerHTML"
+        hx-on::after-request="if(event.detail.successful) this.reset()">
+    {{.CSRFField}}
+    <div class="line-grid">
+      <input name="description" type="text" placeholder="{{t $loc "line.description"}}" required>
+      <select name="category" required>
+        <option value="" disabled selected>{{t $loc "line.category"}}</option>
+        {{range .Categories}}<option value="{{.}}">{{t $loc (printf "category.%s" .)}}</option>{{end}}
+      </select>
+      <input name="quantity" type="number" min="1" step="1" value="1" required>
+      <input name="unit_price" type="text" inputmode="decimal" placeholder="{{t $loc "line.unit_price"}}" required>
+      <button type="submit">{{t $loc "line.add"}}</button>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <form method="post" action="/requests/{{.Request.ID}}/submit">
+    {{.CSRFField}}
+    <p class="muted">{{t $loc "request.submit_hint"}}</p>
+    <button type="submit" {{if not .Lines}}disabled{{end}}>{{t $loc "request.submit"}}</button>
+  </form>
+</div>
+{{end}}

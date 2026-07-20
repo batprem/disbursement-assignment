@@ -1,0 +1,19 @@
+# Go
+*.exe
+*.test
+*.out
+backend/bin/
+
+# Env & secrets
+.env
+*.key
+*.crt
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+.vscode/
+.idea/
+backend/server

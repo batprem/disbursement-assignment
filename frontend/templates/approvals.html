@@ -1,0 +1,28 @@
+{{define "content"}}
+{{$loc := .Locale}}
+<div class="page-head">
+  <h1>{{t $loc "approvals.title"}}</h1>
+</div>
+{{if .Requests}}
+<table>
+  <thead>
+    <tr>
+      <th>{{t $loc "common.title"}}</th>
+      <th>{{t $loc "common.status"}}</th>
+      <th class="num">{{t $loc "common.total"}}</th>
+    </tr>
+  </thead>
+  <tbody>
+    {{range .Requests}}
+    <tr>
+      <td><a href="/requests/{{.ID}}">{{.Title}}</a></td>
+      <td><span class="status status-{{.Status}}">{{t $loc (printf "status.%s" .Status)}}</span></td>
+      <td class="num">{{thb .TotalSatang}} {{t $loc "common.thb"}}</td>
+    </tr>
+    {{end}}
+  </tbody>
+</table>
+{{else}}
+<div class="card muted">{{t $loc "approvals.empty"}}</div>
+{{end}}
+{{end}}
