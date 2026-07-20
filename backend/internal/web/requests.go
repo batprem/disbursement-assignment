@@ -86,6 +86,8 @@ type requestDetailPage struct {
 	CanEdit     bool
 	CanSubmit   bool
 	CanWithdraw bool
+	CanCancel   bool // owner may cancel (draft/submitted, no approval yet)
+	CanPay      bool // finance may mark an approved request paid
 	CanAct      bool // current user is the current approver
 }
 
@@ -129,6 +131,8 @@ func (s *Server) getRequest(w http.ResponseWriter, r *http.Request) {
 		CanEdit:     editable,
 		CanSubmit:   editable && len(lines) > 0,
 		CanWithdraw: owner && req.Status == domain.StatusSubmitted,
+		CanCancel:   owner && (req.Status == domain.StatusDraft || req.Status == domain.StatusSubmitted),
+		CanPay:      u.Role == domain.RoleFinance && req.Status == domain.StatusApproved,
 		CanAct:      req.CurrentApproverID != nil && *req.CurrentApproverID == u.ID,
 	}
 	s.renderer.Page(w, http.StatusOK, "request_detail", page)
@@ -228,6 +232,22 @@ func (s *Server) postWithdrawRequest(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.redirectToRequest(w, r, id, "success", "flash.withdrawn")
+}
+
+// postCancel cancels an owner's draft/submitted request (US5 T033). The store's
+// status guard returns 409 once a manager approval has been recorded.
+func (s *Server) postCancel(w http.ResponseWriter, r *http.Request) {
+	u := userFromCtx(r.Context())
+	id, ok := parseID(r, "id")
+	if !ok {
+		http.NotFound(w, r)
+		return
+	}
+	if err := s.store.CancelRequest(r.Context(), id, u.ID); err != nil {
+		s.renderActionErrorOrRedirect(w, r, err, id)
+		return
+	}
+	s.redirectToRequest(w, r, id, "success", "flash.cancelled")
 }
 
 // redirectToRequest flashes a message and redirects to a request's detail page.

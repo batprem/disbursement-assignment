@@ -369,6 +369,77 @@ func (f *fakeStore) RejectRequest(_ context.Context, id, approverID int64, reaso
 	return nil
 }
 
+func (f *fakeStore) MarkPaid(_ context.Context, id, financeID int64) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	r, ok := f.requests[id]
+	if !ok {
+		return store.ErrNotFound
+	}
+	if r.Status != domain.StatusApproved {
+		return domain.ErrInvalidTransition
+	}
+	r.Status = domain.StatusPaid
+	now := f.tick()
+	r.PaidAt = &now
+	f.appendAuditLocked(id, financeID, domain.ActionMarkPaid, "")
+	return nil
+}
+
+func (f *fakeStore) CancelRequest(_ context.Context, id, ownerID int64) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	r, ok := f.requests[id]
+	if !ok {
+		return store.ErrNotFound
+	}
+	if r.RequesterID != ownerID {
+		return domain.ErrForbidden
+	}
+	if r.Status != domain.StatusDraft && r.Status != domain.StatusSubmitted {
+		return domain.ErrInvalidTransition
+	}
+	r.Status = domain.StatusCancelled
+	r.CurrentApproverID = nil
+	f.appendAuditLocked(id, ownerID, domain.ActionCancel, "")
+	return nil
+}
+
+func (f *fakeStore) ListPaymentRun(_ context.Context, from, to *time.Time) ([]domain.PaymentRunRow, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	var out []domain.PaymentRunRow
+	for _, r := range f.requests {
+		if r.Status != domain.StatusApproved {
+			continue
+		}
+		var approved time.Time
+		if r.ApprovedAt != nil {
+			approved = *r.ApprovedAt
+		}
+		if from != nil && approved.Before(*from) {
+			continue
+		}
+		if to != nil && approved.After(*to) {
+			continue
+		}
+		out = append(out, domain.PaymentRunRow{
+			RequestID:     r.ID,
+			RequesterName: f.usersByID[r.RequesterID].DisplayName,
+			Title:         r.Title,
+			TotalSatang:   r.TotalSatang,
+			ApprovedAt:    approved,
+		})
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if out[i].ApprovedAt.Equal(out[j].ApprovedAt) {
+			return out[i].RequestID < out[j].RequestID
+		}
+		return out[i].ApprovedAt.Before(out[j].ApprovedAt)
+	})
+	return out, nil
+}
+
 func (f *fakeStore) ListAuditTrail(_ context.Context, requestID int64) ([]domain.AuditRecord, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()

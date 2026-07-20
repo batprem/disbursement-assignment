@@ -39,6 +39,8 @@
 "request.submit" = "ส่งคำขอ"
 "request.submit_hint" = "เมื่อส่งแล้วคำขอจะถูกล็อกและส่งต่อเพื่อขออนุมัติ"
 "request.withdraw" = "ถอนคำขอ"
+"request.cancel" = "ยกเลิกคำขอ"
+"request.pay" = "ทำเครื่องหมายจ่ายแล้ว"
 
 "line.heading" = "รายการ"
 "line.description" = "รายละเอียด"
@@ -80,6 +82,8 @@
 "flash.withdrawn" = "ถอนคำขอกลับเป็นฉบับร่างแล้ว"
 "flash.approved" = "อนุมัติคำขอแล้ว"
 "flash.rejected" = "ปฏิเสธคำขอแล้ว"
+"flash.paid" = "ทำเครื่องหมายว่าจ่ายคำขอแล้ว"
+"flash.cancelled" = "ยกเลิกคำขอแล้ว"
 
 "error.not_found" = "ไม่พบข้อมูล"
 "error.forbidden" = "คุณไม่มีสิทธิ์ดำเนินการนี้"

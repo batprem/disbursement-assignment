@@ -185,7 +185,7 @@ func TestUS2_DoubleRejectionCycle(t *testing.T) {
 	bob := h.login("bob", "secret")
 
 	id := alice.submitOf(h, "Cycle", "50000") // above threshold → manager then finance
-	bob.post(idPath(id, "/approve"), nil)      // manager approves → awaiting finance
+	bob.post(idPath(id, "/approve"), nil)     // manager approves → awaiting finance
 	fin := h.login("fin", "secret")
 	fin.post(idPath(id, "/reject"), url.Values{"reason": {"first reject"}})
 	alice.post(idPath(id, "/submit"), nil) // resubmit → back to manager

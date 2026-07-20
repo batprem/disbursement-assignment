@@ -78,15 +78,15 @@ func (c Category) Valid() bool {
 type Action string
 
 const (
-	ActionSubmit          Action = "submit"
-	ActionWithdraw        Action = "withdraw"
-	ActionApproveManager  Action = "approve_manager"
-	ActionApproveFinance  Action = "approve_finance"
-	ActionReject          Action = "reject"
-	ActionCancel          Action = "cancel"
-	ActionMarkPaid        Action = "mark_paid"
-	ActionAdminOverride   Action = "admin_override"
-	ActionAdminReassign   Action = "admin_reassign"
+	ActionSubmit         Action = "submit"
+	ActionWithdraw       Action = "withdraw"
+	ActionApproveManager Action = "approve_manager"
+	ActionApproveFinance Action = "approve_finance"
+	ActionReject         Action = "reject"
+	ActionCancel         Action = "cancel"
+	ActionMarkPaid       Action = "mark_paid"
+	ActionAdminOverride  Action = "admin_override"
+	ActionAdminReassign  Action = "admin_reassign"
 )
 
 // Locale identifiers persisted on the user row (FR-022).
@@ -151,6 +151,16 @@ type AuditEntry struct {
 type AuditRecord struct {
 	AuditEntry
 	ActorName string
+}
+
+// PaymentRunRow is one line of the Finance payment-run export: an approved,
+// not-yet-paid request enriched with its requester's display name (US3, FR-021).
+type PaymentRunRow struct {
+	RequestID     int64
+	RequesterName string
+	Title         string
+	TotalSatang   int64
+	ApprovedAt    time.Time
 }
 
 // LineItem is one billed line on a request.

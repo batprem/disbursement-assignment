@@ -7,6 +7,7 @@ import (
 	"context"
 	"net/http"
 	"path/filepath"
+	"time"
 
 	"github.com/alexedwards/scs/v2"
 	"github.com/go-chi/chi/v5"
@@ -40,6 +41,11 @@ type storeIface interface {
 	CountApprovalsFor(ctx context.Context, approverID int64) (int, error)
 	ApproveRequest(ctx context.Context, id, approverID int64) (domain.Status, error)
 	RejectRequest(ctx context.Context, id, approverID int64, reason string) error
+
+	// Finance & cancellation (US3/US5).
+	MarkPaid(ctx context.Context, id, financeID int64) error
+	CancelRequest(ctx context.Context, id, ownerID int64) error
+	ListPaymentRun(ctx context.Context, from, to *time.Time) ([]domain.PaymentRunRow, error)
 
 	// Audit trail (US6).
 	ListAuditTrail(ctx context.Context, requestID int64) ([]domain.AuditRecord, error)
@@ -122,12 +128,19 @@ func (s *Server) Router() http.Handler {
 			r.Post("/requests/{id}/lines/{lineId}/delete", s.postDeleteLine)
 			r.Post("/requests/{id}/submit", s.postSubmitRequest)
 			r.Post("/requests/{id}/withdraw", s.postWithdrawRequest)
+			r.Post("/requests/{id}/cancel", s.postCancel)
 
 			// Approvals — manager & finance (US2).
 			r.With(s.requireRole(domain.RoleManager, domain.RoleFinance, domain.RoleAdmin)).
 				Get("/approvals", s.getApprovals)
 			r.Post("/requests/{id}/approve", s.postApprove)
 			r.Post("/requests/{id}/reject", s.postReject)
+
+			// Finance — mark paid & payment-run export (US3).
+			r.With(s.requireRole(domain.RoleFinance)).Group(func(r chi.Router) {
+				r.Post("/requests/{id}/pay", s.postPay)
+				r.Get("/exports/payment-run", s.getPaymentRun)
+			})
 		})
 	})
 

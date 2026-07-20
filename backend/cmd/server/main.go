@@ -17,6 +17,7 @@ import (
 	"github.com/alexedwards/scs/v2"
 
 	"disbursement/internal/i18n"
+	"disbursement/internal/notify"
 	"disbursement/internal/render"
 	"disbursement/internal/store"
 	"disbursement/internal/web"
@@ -28,6 +29,15 @@ type config struct {
 	SessionSecret string
 	FrontendDir   string
 	DevMode       bool
+
+	// Outbound email (US4). SMTP is wired only when SMTPHost is set; otherwise
+	// the server runs with the no-op notifier.
+	SMTPHost   string
+	SMTPPort   string
+	SMTPFrom   string
+	SMTPUser   string
+	SMTPPass   string
+	AppBaseURL string
 }
 
 func loadConfig() config {
@@ -37,6 +47,12 @@ func loadConfig() config {
 		SessionSecret: os.Getenv("SESSION_SECRET"),
 		FrontendDir:   getenv("FRONTEND_DIR", "../frontend"),
 		DevMode:       isTruthy(os.Getenv("DEV_MODE")),
+		SMTPHost:      os.Getenv("SMTP_HOST"),
+		SMTPPort:      getenv("SMTP_PORT", "1025"),
+		SMTPFrom:      getenv("SMTP_FROM", "no-reply@reimbursement.local"),
+		SMTPUser:      os.Getenv("SMTP_USER"),
+		SMTPPass:      os.Getenv("SMTP_PASS"),
+		AppBaseURL:    getenv("APP_BASE_URL", "http://localhost:8080"),
 	}
 	return cfg
 }
@@ -96,6 +112,19 @@ func run() error {
 
 	renderer := render.New(cfg.FrontendDir, bundle, cfg.DevMode)
 	srv := web.NewServer(st, sessions, renderer, bundle, cfg.FrontendDir, cfg.DevMode)
+
+	// Wire outbound email when an SMTP relay is configured (US4); otherwise the
+	// server keeps its no-op notifier and simply logs nothing.
+	if cfg.SMTPHost != "" {
+		sender := notify.NewSMTPSender(notify.SMTPConfig{
+			Host: cfg.SMTPHost, Port: cfg.SMTPPort, From: cfg.SMTPFrom,
+			User: cfg.SMTPUser, Pass: cfg.SMTPPass,
+		})
+		srv.SetNotifier(web.NewMailNotifier(sender, st, cfg.AppBaseURL))
+		log.Printf("email notifications enabled via %s:%s", cfg.SMTPHost, cfg.SMTPPort)
+	} else {
+		log.Print("SMTP_HOST not set; email notifications disabled")
+	}
 
 	httpServer := &http.Server{
 		Addr:              cfg.ListenAddr,

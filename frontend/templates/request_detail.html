@@ -20,6 +20,12 @@
   {{if .CanWithdraw}}
   <form method="post" action="/requests/{{.Request.ID}}/withdraw">{{.CSRFField}}<button class="secondary" type="submit">{{t $loc "request.withdraw"}}</button></form>
   {{end}}
+  {{if .CanCancel}}
+  <form method="post" action="/requests/{{.Request.ID}}/cancel">{{.CSRFField}}<button class="danger" type="submit">{{t $loc "request.cancel"}}</button></form>
+  {{end}}
+  {{if .CanPay}}
+  <form method="post" action="/requests/{{.Request.ID}}/pay">{{.CSRFField}}<button type="submit">{{t $loc "request.pay"}}</button></form>
+  {{end}}
 </div>
 
 {{if .CanAct}}

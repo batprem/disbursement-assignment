@@ -39,6 +39,8 @@
 "request.submit" = "Submit"
 "request.submit_hint" = "Submitting locks this request and routes it for approval."
 "request.withdraw" = "Withdraw"
+"request.cancel" = "Cancel request"
+"request.pay" = "Mark paid"
 
 "line.heading" = "Line items"
 "line.description" = "Description"
@@ -80,6 +82,8 @@
 "flash.withdrawn" = "Request withdrawn to draft."
 "flash.approved" = "Request approved."
 "flash.rejected" = "Request rejected."
+"flash.paid" = "Request marked paid."
+"flash.cancelled" = "Request cancelled."
 
 "error.not_found" = "Not found."
 "error.forbidden" = "You are not allowed to do that."
