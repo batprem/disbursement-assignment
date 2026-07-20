@@ -17,7 +17,7 @@ func (s *Server) getDashboard(w http.ResponseWriter, r *http.Request) {
 	u := userFromCtx(r.Context())
 	requests, err := s.store.ListRequestsByRequester(r.Context(), u.ID)
 	if err != nil {
-		http.Error(w, "internal error", http.StatusInternalServerError)
+		s.renderPageError(w, r, http.StatusInternalServerError, "error.internal")
 		return
 	}
 	page := dashboardPage{

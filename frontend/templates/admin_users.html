@@ -7,6 +7,7 @@
     <a class="btn secondary" href="/admin/settings">{{t $loc "admin.settings_title"}}</a>
   </div>
 </div>
+{{if .Users}}
 <table>
   <thead>
     <tr>
@@ -33,4 +34,7 @@
     {{end}}
   </tbody>
 </table>
+{{else}}
+<div class="card muted">{{t $loc "admin.no_users"}}</div>
+{{end}}
 {{end}}

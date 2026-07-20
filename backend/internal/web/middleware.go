@@ -66,7 +66,7 @@ func (s *Server) requireRole(roles ...domain.Role) func(http.Handler) http.Handl
 				return
 			}
 			if !allowed[u.Role] {
-				http.Error(w, "forbidden", http.StatusForbidden)
+				s.renderPageError(w, r, http.StatusForbidden, "error.forbidden")
 				return
 			}
 			next.ServeHTTP(w, r)

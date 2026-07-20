@@ -48,7 +48,7 @@ type adminUsersPage struct {
 func (s *Server) getAdminUsers(w http.ResponseWriter, r *http.Request) {
 	users, err := s.store.ListUsers(r.Context())
 	if err != nil {
-		http.Error(w, "internal error", http.StatusInternalServerError)
+		s.renderPageError(w, r, http.StatusInternalServerError, "error.internal")
 		return
 	}
 	names := make(map[int64]string, len(users))
@@ -105,12 +105,12 @@ func (s *Server) getAdminUserForm(w http.ResponseWriter, r *http.Request) {
 	}
 	id, ok := parseID(r, "id")
 	if !ok {
-		http.NotFound(w, r)
+		s.renderPageError(w, r, http.StatusNotFound, "error.not_found")
 		return
 	}
 	u, err := s.store.GetUserByID(r.Context(), id)
 	if err != nil {
-		s.renderNotFoundOrError(w, err)
+		s.renderNotFoundOrError(w, r, err)
 		return
 	}
 	s.renderUserForm(w, r, http.StatusOK, adminUserFormPage{
@@ -124,7 +124,7 @@ func (s *Server) getAdminUserForm(w http.ResponseWriter, r *http.Request) {
 func (s *Server) renderUserForm(w http.ResponseWriter, r *http.Request, status int, page adminUserFormPage) {
 	managers, err := s.managerCandidates(r, page.User.ID)
 	if err != nil {
-		http.Error(w, "internal error", http.StatusInternalServerError)
+		s.renderPageError(w, r, http.StatusInternalServerError, "error.internal")
 		return
 	}
 	page.Managers = managers
@@ -191,12 +191,12 @@ func (s *Server) postAdminCreateUser(w http.ResponseWriter, r *http.Request) {
 func (s *Server) postAdminUpdateUser(w http.ResponseWriter, r *http.Request) {
 	id, ok := parseID(r, "id")
 	if !ok {
-		http.NotFound(w, r)
+		s.renderPageError(w, r, http.StatusNotFound, "error.not_found")
 		return
 	}
 	existing, err := s.store.GetUserByID(r.Context(), id)
 	if err != nil {
-		s.renderNotFoundOrError(w, err)
+		s.renderNotFoundOrError(w, r, err)
 		return
 	}
 
@@ -263,12 +263,12 @@ type adminSettingsPage struct {
 func (s *Server) getAdminSettings(w http.ResponseWriter, r *http.Request) {
 	th, err := s.store.GetThreshold(r.Context())
 	if err != nil {
-		http.Error(w, "internal error", http.StatusInternalServerError)
+		s.renderPageError(w, r, http.StatusInternalServerError, "error.internal")
 		return
 	}
 	history, err := s.store.ListSettingsHistory(r.Context())
 	if err != nil {
-		http.Error(w, "internal error", http.StatusInternalServerError)
+		s.renderPageError(w, r, http.StatusInternalServerError, "error.internal")
 		return
 	}
 	page := adminSettingsPage{
@@ -306,7 +306,7 @@ func (s *Server) postAdminReassign(w http.ResponseWriter, r *http.Request) {
 	u := userFromCtx(r.Context())
 	id, ok := parseID(r, "id")
 	if !ok {
-		http.NotFound(w, r)
+		s.renderAlert(w, r, http.StatusNotFound, "error.not_found")
 		return
 	}
 	newApproverID, err := strconv.ParseInt(strings.TrimSpace(r.PostFormValue("approver_id")), 10, 64)
@@ -333,7 +333,7 @@ func (s *Server) postAdminForceStatus(w http.ResponseWriter, r *http.Request) {
 	u := userFromCtx(r.Context())
 	id, ok := parseID(r, "id")
 	if !ok {
-		http.NotFound(w, r)
+		s.renderAlert(w, r, http.StatusNotFound, "error.not_found")
 		return
 	}
 	target := domain.Status(strings.TrimSpace(r.PostFormValue("status")))

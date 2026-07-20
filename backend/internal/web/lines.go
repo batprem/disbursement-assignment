@@ -21,12 +21,12 @@ type linesFragment struct {
 func (s *Server) renderLines(w http.ResponseWriter, r *http.Request, id int64, status int) {
 	req, err := s.store.GetRequest(r.Context(), id)
 	if err != nil {
-		s.renderNotFoundOrError(w, err)
+		s.renderActionError(w, r, err)
 		return
 	}
 	lines, err := s.store.ListLineItems(r.Context(), id)
 	if err != nil {
-		http.Error(w, "internal error", http.StatusInternalServerError)
+		s.renderActionError(w, r, err)
 		return
 	}
 	data := linesFragment{
@@ -44,7 +44,7 @@ func (s *Server) postAddLine(w http.ResponseWriter, r *http.Request) {
 	u := userFromCtx(r.Context())
 	id, ok := parseID(r, "id")
 	if !ok {
-		http.NotFound(w, r)
+		s.renderAlert(w, r, http.StatusNotFound, "error.not_found")
 		return
 	}
 
@@ -86,12 +86,12 @@ func (s *Server) postDeleteLine(w http.ResponseWriter, r *http.Request) {
 	u := userFromCtx(r.Context())
 	id, ok := parseID(r, "id")
 	if !ok {
-		http.NotFound(w, r)
+		s.renderAlert(w, r, http.StatusNotFound, "error.not_found")
 		return
 	}
 	lineID, ok := parseID(r, "lineId")
 	if !ok {
-		http.NotFound(w, r)
+		s.renderAlert(w, r, http.StatusNotFound, "error.not_found")
 		return
 	}
 	if err := s.store.DeleteLineItem(r.Context(), id, lineID, u.ID); err != nil {

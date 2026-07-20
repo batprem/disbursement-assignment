@@ -15,7 +15,7 @@ func (s *Server) postPay(w http.ResponseWriter, r *http.Request) {
 	u := userFromCtx(r.Context())
 	id, ok := parseID(r, "id")
 	if !ok {
-		http.NotFound(w, r)
+		s.renderAlert(w, r, http.StatusNotFound, "error.not_found")
 		return
 	}
 	if err := s.store.MarkPaid(r.Context(), id, u.ID); err != nil {

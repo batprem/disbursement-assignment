@@ -58,3 +58,21 @@ func (s *Server) renderAlert(w http.ResponseWriter, r *http.Request, status int,
 	loc := s.currentLocale(r)
 	s.renderer.Fragment(w, status, "partials/alert", "alert", s.bundle.T(loc, msgID, nil))
 }
+
+// errorPage carries the localized message rendered by the shared error page.
+type errorPage struct {
+	shellData
+	Message string
+}
+
+// renderPageError renders the full-layout error page with an explicit status and
+// a localized message. Used for navigation failures (403/404/409/500) on GET
+// page handlers so the user sees a styled, bilingual page instead of bare text.
+func (s *Server) renderPageError(w http.ResponseWriter, r *http.Request, status int, msgID string) {
+	loc := s.currentLocale(r)
+	page := errorPage{
+		shellData: s.shell(r, "error.page_title"),
+		Message:   s.bundle.T(loc, msgID, nil),
+	}
+	s.renderer.Page(w, status, "error", page)
+}

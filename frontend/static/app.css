@@ -24,6 +24,13 @@ label { display:block; margin:.6rem 0 .2rem; font-size:.9rem; color:var(--muted)
 .flash { max-width:60rem; margin:0.75rem auto 0; padding:.55rem .9rem; border-radius:6px; }
 .flash-success { background:#e5f5ec; color:var(--ok); }
 .flash-error { background:#fbe9e7; color:var(--err); }
+.alert { padding:.55rem .9rem; border-radius:6px; margin-bottom:1rem; }
+.alert-error { background:#fbe9e7; color:var(--err); }
+.page-head { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin:1rem 0; }
+.page-head h1 { margin:0; }
+.actions-bar { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; }
+.num { text-align:right; }
+.error-page p { margin:.25rem 0 1rem; }
 .status { padding:.1rem .5rem; border-radius:999px; font-size:.8rem; white-space:nowrap; }
 .status-draft { background:#eceff3; color:var(--muted); }
 .status-submitted, .status-awaiting_finance { background:#fff3e0; color:var(--warn); }

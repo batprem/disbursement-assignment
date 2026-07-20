@@ -18,7 +18,7 @@ func (s *Server) getApprovals(w http.ResponseWriter, r *http.Request) {
 	u := userFromCtx(r.Context())
 	requests, err := s.store.ListApprovalsFor(r.Context(), u.ID)
 	if err != nil {
-		http.Error(w, "internal error", http.StatusInternalServerError)
+		s.renderPageError(w, r, http.StatusInternalServerError, "error.internal")
 		return
 	}
 	page := approvalsPage{
@@ -34,7 +34,7 @@ func (s *Server) postApprove(w http.ResponseWriter, r *http.Request) {
 	u := userFromCtx(r.Context())
 	id, ok := parseID(r, "id")
 	if !ok {
-		http.NotFound(w, r)
+		s.renderAlert(w, r, http.StatusNotFound, "error.not_found")
 		return
 	}
 	newStatus, err := s.store.ApproveRequest(r.Context(), id, u.ID)
@@ -55,7 +55,7 @@ func (s *Server) postReject(w http.ResponseWriter, r *http.Request) {
 	u := userFromCtx(r.Context())
 	id, ok := parseID(r, "id")
 	if !ok {
-		http.NotFound(w, r)
+		s.renderAlert(w, r, http.StatusNotFound, "error.not_found")
 		return
 	}
 	reason := strings.TrimSpace(r.PostFormValue("reason"))

@@ -99,6 +99,7 @@
 "error.category_invalid" = "Choose a valid category."
 "error.quantity_invalid" = "Quantity must be at least 1."
 "error.internal" = "Something went wrong. Please try again."
+"error.page_title" = "Something went wrong"
 
 "status.draft" = "Draft"
 "status.submitted" = "Submitted"
@@ -119,6 +120,7 @@
 "admin.users_title" = "Users"
 "admin.settings_title" = "Settings"
 "admin.new_user" = "New user"
+"admin.no_users" = "No users yet."
 "admin.username" = "Username"
 "admin.display_name" = "Display name"
 "admin.email" = "Email"

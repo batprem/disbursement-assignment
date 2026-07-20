@@ -70,7 +70,7 @@ func (s *Server) postCreateRequest(w http.ResponseWriter, r *http.Request) {
 	}
 	id, err := s.store.CreateDraft(r.Context(), u.ID, title, note)
 	if err != nil {
-		http.Error(w, "internal error", http.StatusInternalServerError)
+		s.renderPageError(w, r, http.StatusInternalServerError, "error.internal")
 		return
 	}
 	http.Redirect(w, r, "/requests/"+strconv.FormatInt(id, 10)+"/edit", http.StatusSeeOther)
@@ -100,26 +100,26 @@ func (s *Server) getRequest(w http.ResponseWriter, r *http.Request) {
 	u := userFromCtx(r.Context())
 	id, ok := parseID(r, "id")
 	if !ok {
-		http.NotFound(w, r)
+		s.renderPageError(w, r, http.StatusNotFound, "error.not_found")
 		return
 	}
 	req, err := s.store.GetRequest(r.Context(), id)
 	if err != nil {
-		s.renderNotFoundOrError(w, err)
+		s.renderNotFoundOrError(w, r, err)
 		return
 	}
 	if !canView(u, req) {
-		http.Error(w, "forbidden", http.StatusForbidden)
+		s.renderPageError(w, r, http.StatusForbidden, "error.forbidden")
 		return
 	}
 	lines, err := s.store.ListLineItems(r.Context(), id)
 	if err != nil {
-		http.Error(w, "internal error", http.StatusInternalServerError)
+		s.renderPageError(w, r, http.StatusInternalServerError, "error.internal")
 		return
 	}
 	audit, err := s.store.ListAuditTrail(r.Context(), id)
 	if err != nil {
-		http.Error(w, "internal error", http.StatusInternalServerError)
+		s.renderPageError(w, r, http.StatusInternalServerError, "error.internal")
 		return
 	}
 
@@ -171,25 +171,25 @@ func (s *Server) getEditRequest(w http.ResponseWriter, r *http.Request) {
 	u := userFromCtx(r.Context())
 	id, ok := parseID(r, "id")
 	if !ok {
-		http.NotFound(w, r)
+		s.renderPageError(w, r, http.StatusNotFound, "error.not_found")
 		return
 	}
 	req, err := s.store.GetRequest(r.Context(), id)
 	if err != nil {
-		s.renderNotFoundOrError(w, err)
+		s.renderNotFoundOrError(w, r, err)
 		return
 	}
 	if req.RequesterID != u.ID {
-		http.Error(w, "forbidden", http.StatusForbidden)
+		s.renderPageError(w, r, http.StatusForbidden, "error.forbidden")
 		return
 	}
 	if req.Status != domain.StatusDraft && req.Status != domain.StatusRejected {
-		http.Error(w, "conflict", http.StatusConflict)
+		s.renderPageError(w, r, http.StatusConflict, "error.invalid_transition")
 		return
 	}
 	lines, err := s.store.ListLineItems(r.Context(), id)
 	if err != nil {
-		http.Error(w, "internal error", http.StatusInternalServerError)
+		s.renderPageError(w, r, http.StatusInternalServerError, "error.internal")
 		return
 	}
 	page := requestEditPage{
@@ -206,7 +206,7 @@ func (s *Server) postUpdateRequest(w http.ResponseWriter, r *http.Request) {
 	u := userFromCtx(r.Context())
 	id, ok := parseID(r, "id")
 	if !ok {
-		http.NotFound(w, r)
+		s.renderAlert(w, r, http.StatusNotFound, "error.not_found")
 		return
 	}
 	title := strings.TrimSpace(r.PostFormValue("title"))
@@ -227,7 +227,7 @@ func (s *Server) postSubmitRequest(w http.ResponseWriter, r *http.Request) {
 	u := userFromCtx(r.Context())
 	id, ok := parseID(r, "id")
 	if !ok {
-		http.NotFound(w, r)
+		s.renderAlert(w, r, http.StatusNotFound, "error.not_found")
 		return
 	}
 	if err := s.store.SubmitRequest(r.Context(), id, u.ID); err != nil {
@@ -243,7 +243,7 @@ func (s *Server) postWithdrawRequest(w http.ResponseWriter, r *http.Request) {
 	u := userFromCtx(r.Context())
 	id, ok := parseID(r, "id")
 	if !ok {
-		http.NotFound(w, r)
+		s.renderAlert(w, r, http.StatusNotFound, "error.not_found")
 		return
 	}
 	if err := s.store.WithdrawRequest(r.Context(), id, u.ID); err != nil {
@@ -259,7 +259,7 @@ func (s *Server) postCancel(w http.ResponseWriter, r *http.Request) {
 	u := userFromCtx(r.Context())
 	id, ok := parseID(r, "id")
 	if !ok {
-		http.NotFound(w, r)
+		s.renderAlert(w, r, http.StatusNotFound, "error.not_found")
 		return
 	}
 	if err := s.store.CancelRequest(r.Context(), id, u.ID); err != nil {
@@ -281,11 +281,11 @@ func (s *Server) renderActionErrorOrRedirect(w http.ResponseWriter, r *http.Requ
 	s.renderActionError(w, r, err)
 }
 
-// renderNotFoundOrError maps a store read error to 404 or 500.
-func (s *Server) renderNotFoundOrError(w http.ResponseWriter, err error) {
+// renderNotFoundOrError maps a store read error to a localized 404 or 500 page.
+func (s *Server) renderNotFoundOrError(w http.ResponseWriter, r *http.Request, err error) {
 	if errors.Is(err, store.ErrNotFound) {
-		http.Error(w, "not found", http.StatusNotFound)
+		s.renderPageError(w, r, http.StatusNotFound, "error.not_found")
 		return
 	}
-	http.Error(w, "internal error", http.StatusInternalServerError)
+	s.renderPageError(w, r, http.StatusInternalServerError, "error.internal")
 }

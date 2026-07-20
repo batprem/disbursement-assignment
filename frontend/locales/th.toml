@@ -3,7 +3,7 @@
 
 "nav.my_requests" = "คำขอของฉัน"
 "nav.approvals" = "รออนุมัติ"
-"nav.export" = "รอบจ่ายเงิน"
+"nav.export" = "รอบการจ่ายเงิน"
 "nav.admin" = "ผู้ดูแลระบบ"
 "nav.logout" = "ออกจากระบบ"
 
@@ -40,7 +40,7 @@
 "request.submit_hint" = "เมื่อส่งแล้วคำขอจะถูกล็อกและส่งต่อเพื่อขออนุมัติ"
 "request.withdraw" = "ถอนคำขอ"
 "request.cancel" = "ยกเลิกคำขอ"
-"request.pay" = "ทำเครื่องหมายจ่ายแล้ว"
+"request.pay" = "บันทึกการจ่ายเงิน"
 
 "line.heading" = "รายการ"
 "line.description" = "รายละเอียด"
@@ -73,7 +73,7 @@
 "action.approve_finance" = "การเงินอนุมัติ"
 "action.reject" = "ปฏิเสธ"
 "action.cancel" = "ยกเลิก"
-"action.mark_paid" = "ทำเครื่องหมายจ่ายแล้ว"
+"action.mark_paid" = "บันทึกการจ่ายเงินแล้ว"
 "action.admin_override" = "ผู้ดูแลแก้ไขสถานะ"
 "action.admin_reassign" = "เปลี่ยนผู้อนุมัติ"
 
@@ -82,7 +82,7 @@
 "flash.withdrawn" = "ถอนคำขอกลับเป็นฉบับร่างแล้ว"
 "flash.approved" = "อนุมัติคำขอแล้ว"
 "flash.rejected" = "ปฏิเสธคำขอแล้ว"
-"flash.paid" = "ทำเครื่องหมายว่าจ่ายคำขอแล้ว"
+"flash.paid" = "บันทึกการจ่ายเงินของคำขอแล้ว"
 "flash.cancelled" = "ยกเลิกคำขอแล้ว"
 
 "error.not_found" = "ไม่พบข้อมูล"
@@ -99,6 +99,7 @@
 "error.category_invalid" = "กรุณาเลือกประเภทที่ถูกต้อง"
 "error.quantity_invalid" = "จำนวนต้องไม่น้อยกว่า 1"
 "error.internal" = "เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง"
+"error.page_title" = "เกิดข้อผิดพลาด"
 
 "status.draft" = "ฉบับร่าง"
 "status.submitted" = "ส่งแล้ว"
@@ -119,6 +120,7 @@
 "admin.users_title" = "ผู้ใช้งาน"
 "admin.settings_title" = "ตั้งค่า"
 "admin.new_user" = "เพิ่มผู้ใช้"
+"admin.no_users" = "ยังไม่มีผู้ใช้งาน"
 "admin.username" = "ชื่อผู้ใช้"
 "admin.display_name" = "ชื่อที่แสดง"
 "admin.email" = "อีเมล"
