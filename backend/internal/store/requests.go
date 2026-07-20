@@ -368,8 +368,8 @@ func (s *Store) ApproveRequest(ctx context.Context, id, approverID int64) (domai
 				nextApprover = &pick
 			}
 			const upd = `UPDATE requests
-				SET status = $2, current_approver_id = $3,
-				    approved_at = CASE WHEN $2 = 'approved' THEN now() ELSE approved_at END
+				SET status = $2::request_status, current_approver_id = $3,
+				    approved_at = CASE WHEN $2::request_status = 'approved'::request_status THEN now() ELSE approved_at END
 				WHERE id = $1 AND status = 'submitted'`
 			tag, err := tx.Exec(ctx, upd, id, newStatus, nextApprover)
 			if err != nil {

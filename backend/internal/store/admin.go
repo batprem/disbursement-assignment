@@ -223,11 +223,11 @@ func (s *Store) ForceStatus(ctx context.Context, requestID int64, target domain.
 		// Clear the pending approver for statuses where nobody is expected to act;
 		// stamp approved_at / paid_at so downstream reporting stays consistent.
 		const upd = `UPDATE requests SET
-				status = $2,
-				current_approver_id = CASE WHEN $2 IN ('submitted', 'awaiting_finance') THEN current_approver_id ELSE NULL END,
-				approved_at = CASE WHEN $2 = 'approved' AND approved_at IS NULL THEN now() ELSE approved_at END,
-				paid_at = CASE WHEN $2 = 'paid' AND paid_at IS NULL THEN now() ELSE paid_at END
-			WHERE id = $1 AND status <> $2`
+				status = $2::request_status,
+				current_approver_id = CASE WHEN $2::request_status IN ('submitted', 'awaiting_finance') THEN current_approver_id ELSE NULL END,
+				approved_at = CASE WHEN $2::request_status = 'approved'::request_status AND approved_at IS NULL THEN now() ELSE approved_at END,
+				paid_at = CASE WHEN $2::request_status = 'paid'::request_status AND paid_at IS NULL THEN now() ELSE paid_at END
+			WHERE id = $1 AND status <> $2::request_status`
 		tag, err := tx.Exec(ctx, upd, requestID, target)
 		if err != nil {
 			return fmt.Errorf("store: force status: %w", err)
