@@ -56,13 +56,20 @@ func (s *Server) shell(r *http.Request, titleID string) shellData {
 	if kind := s.sessions.PopString(r.Context(), sessionFlashKind); kind != "" {
 		flash = &flashData{Kind: kind, Message: s.sessions.PopString(r.Context(), sessionFlashMsg)}
 	}
-	return shellData{
+	data := shellData{
 		Locale:    loc,
 		Title:     s.bundle.T(loc, titleID, nil),
 		User:      userFromCtx(r.Context()),
 		Flash:     flash,
 		CSRFField: s.csrfField(r.Context()),
 	}
+	// Badge count for approvers; a read error just leaves it at zero.
+	if u := data.User; u != nil && (u.IsApprover() || u.IsAdmin()) {
+		if n, err := s.store.CountApprovalsFor(r.Context(), u.ID); err == nil {
+			data.PendingCount = n
+		}
+	}
+	return data
 }
 
 // redirectBack sends the user to the Referer, falling back to a default path.

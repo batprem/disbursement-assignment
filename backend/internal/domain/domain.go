@@ -136,6 +136,23 @@ type Request struct {
 	UpdatedAt         time.Time
 }
 
+// AuditEntry is one immutable record of a state-changing action (US6, FR-017).
+type AuditEntry struct {
+	ID         int64
+	RequestID  int64
+	ActorID    int64
+	Action     Action
+	Reason     string
+	OccurredAt time.Time
+}
+
+// AuditRecord is an AuditEntry enriched with the actor's display name for the
+// audit trail view on the request detail page.
+type AuditRecord struct {
+	AuditEntry
+	ActorName string
+}
+
 // LineItem is one billed line on a request.
 type LineItem struct {
 	ID              int64

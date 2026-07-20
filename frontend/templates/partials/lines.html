@@ -1,0 +1,50 @@
+{{define "lines"}}
+<div id="lines">
+  {{$loc := .Locale}}
+  {{if .Lines}}
+  <table class="lines">
+    <thead>
+      <tr>
+        <th>{{t $loc "line.description"}}</th>
+        <th>{{t $loc "line.category"}}</th>
+        <th class="num">{{t $loc "line.quantity"}}</th>
+        <th class="num">{{t $loc "line.unit_price"}}</th>
+        <th class="num">{{t $loc "line.line_total"}}</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {{$csrf := .CSRFField}}
+      {{$req := .Request}}
+      {{range .Lines}}
+      <tr>
+        <td>{{.Description}}</td>
+        <td>{{t $loc (printf "category.%s" .Category)}}</td>
+        <td class="num">{{.Quantity}}</td>
+        <td class="num">{{thb .UnitPriceSatang}}</td>
+        <td class="num">{{thb .LineTotalSatang}}</td>
+        <td class="num">
+          {{if or (eq $req.Status "draft") (eq $req.Status "rejected")}}
+          <form method="post" action="/requests/{{$req.ID}}/lines/{{.ID}}/delete"
+                hx-post="/requests/{{$req.ID}}/lines/{{.ID}}/delete" hx-target="#lines" hx-swap="outerHTML">
+            {{$csrf}}
+            <button class="link danger" type="submit">{{t $loc "line.remove"}}</button>
+          </form>
+          {{end}}
+        </td>
+      </tr>
+      {{end}}
+    </tbody>
+    <tfoot>
+      <tr>
+        <td colspan="4" class="num strong">{{t $loc "common.total"}}</td>
+        <td class="num strong">{{thb .Request.TotalSatang}} {{t $loc "common.thb"}}</td>
+        <td></td>
+      </tr>
+    </tfoot>
+  </table>
+  {{else}}
+  <p class="muted" id="lines-empty">{{t $loc "line.none"}}</p>
+  {{end}}
+</div>
+{{end}}

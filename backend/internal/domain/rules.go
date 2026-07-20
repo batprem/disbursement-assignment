@@ -14,6 +14,12 @@ var (
 	ErrApprovalRecorded = errors.New("an approval has already been recorded")
 	// ErrSelfApproval means an approver tried to act on their own request (FR-013).
 	ErrSelfApproval = errors.New("self-approval is forbidden")
+	// ErrForbidden means the user is not allowed to act on this request
+	// (ownership or current-approver mismatch). Mapped to HTTP 403.
+	ErrForbidden = errors.New("forbidden")
+	// ErrReasonRequired means a reject/admin action was attempted without the
+	// mandatory reason. Mapped to HTTP 422.
+	ErrReasonRequired = errors.New("a reason is required")
 )
 
 // TotalSatang sums every line's quantity × unit price.

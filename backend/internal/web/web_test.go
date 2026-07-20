@@ -1,7 +1,6 @@
 package web
 
 import (
-	"context"
 	"net/http"
 	"net/http/cookiejar"
 	"net/http/httptest"
@@ -16,46 +15,20 @@ import (
 	"disbursement/internal/domain"
 	"disbursement/internal/i18n"
 	"disbursement/internal/render"
-	"disbursement/internal/store"
 )
 
 // frontendDir is the repo's frontend/ relative to this package's test dir.
 const frontendDir = "../../../frontend"
 
-type stubStore struct {
-	byName map[string]domain.User
-	byID   map[int64]domain.User
-}
-
-func (s *stubStore) GetUserByUsername(_ context.Context, username string) (domain.User, error) {
-	u, ok := s.byName[username]
-	if !ok {
-		return domain.User{}, store.ErrNotFound
-	}
-	return u, nil
-}
-
-func (s *stubStore) GetUserByID(_ context.Context, id int64) (domain.User, error) {
-	u, ok := s.byID[id]
-	if !ok {
-		return domain.User{}, store.ErrNotFound
-	}
-	return u, nil
-}
-
-func (s *stubStore) SetUserLocale(_ context.Context, id int64, locale string) error {
-	u := s.byID[id]
-	u.Locale = locale
-	s.byID[id] = u
-	s.byName[u.Username] = u
-	return nil
-}
-
-func (s *stubStore) ListRequestsByRequester(_ context.Context, _ int64) ([]domain.Request, error) {
-	return nil, nil
-}
-
 func newTestServer(t *testing.T) *Server {
+	t.Helper()
+	srv, _ := newTestServerStore(t)
+	return srv
+}
+
+// newTestServerStore builds a server backed by the in-memory fakeStore, seeded
+// with a single requester "alice" (password "secret").
+func newTestServerStore(t *testing.T) (*Server, *fakeStore) {
 	t.Helper()
 	bundle, err := i18n.Load(frontendDir + "/locales")
 	if err != nil {
@@ -65,18 +38,15 @@ func newTestServer(t *testing.T) *Server {
 	if err != nil {
 		t.Fatalf("hash: %v", err)
 	}
-	alice := domain.User{
+	st := newFakeStore()
+	st.addUser(domain.User{
 		ID: 1, Username: "alice", PasswordHash: string(hash),
 		DisplayName: "Alice", Email: "alice@example.com",
 		Role: domain.RoleRequester, Locale: domain.LocaleEN, Active: true,
-	}
-	st := &stubStore{
-		byName: map[string]domain.User{alice.Username: alice},
-		byID:   map[int64]domain.User{alice.ID: alice},
-	}
+	})
 	sessions := scs.New() // default in-memory store — no Postgres needed
 	renderer := render.New(frontendDir, bundle, true)
-	return NewServer(st, sessions, renderer, bundle, frontendDir, true)
+	return NewServer(st, sessions, renderer, bundle, frontendDir, true), st
 }
 
 var csrfRe = regexp.MustCompile(`name="csrf_token" value="([0-9a-f]+)"`)

@@ -50,7 +50,12 @@ func (r *Renderer) funcMap() template.FuncMap {
 func (r *Renderer) parse(name string) (*template.Template, error) {
 	layout := filepath.Join(r.dir, "templates", "layout.html")
 	page := filepath.Join(r.dir, "templates", name+".html")
-	tmpl, err := template.New("layout.html").Funcs(r.funcMap()).ParseFiles(layout, page)
+	files := []string{layout, page}
+	// Shared partials (lines table, alert, etc.) are parsed alongside every page
+	// so pages can include their named blocks via {{template "..."}}.
+	partials, _ := filepath.Glob(filepath.Join(r.dir, "templates", "partials", "*.html"))
+	files = append(files, partials...)
+	tmpl, err := template.New("layout.html").Funcs(r.funcMap()).ParseFiles(files...)
 	if err != nil {
 		return nil, fmt.Errorf("render: parse %s: %w", name, err)
 	}
@@ -88,6 +93,54 @@ func (r *Renderer) Page(w http.ResponseWriter, status int, name string, data any
 	}
 	var buf bytes.Buffer
 	if err := tmpl.ExecuteTemplate(&buf, "layout", data); err != nil {
+		http.Error(w, "template render error", http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.WriteHeader(status)
+	_, _ = buf.WriteTo(w)
+}
+
+func (r *Renderer) parseFragment(file string) (*template.Template, error) {
+	path := filepath.Join(r.dir, "templates", file+".html")
+	tmpl, err := template.New(filepath.Base(path)).Funcs(r.funcMap()).ParseFiles(path)
+	if err != nil {
+		return nil, fmt.Errorf("render: parse fragment %s: %w", file, err)
+	}
+	return tmpl, nil
+}
+
+func (r *Renderer) fragment(file string) (*template.Template, error) {
+	key := "frag:" + file
+	if r.dev {
+		return r.parseFragment(file)
+	}
+	r.mu.RLock()
+	t, ok := r.cache[key]
+	r.mu.RUnlock()
+	if ok {
+		return t, nil
+	}
+	t, err := r.parseFragment(file)
+	if err != nil {
+		return nil, err
+	}
+	r.mu.Lock()
+	r.cache[key] = t
+	r.mu.Unlock()
+	return t, nil
+}
+
+// Fragment renders a single named block from a partial template file (no
+// layout) — used for HTMX responses and inline alerts.
+func (r *Renderer) Fragment(w http.ResponseWriter, status int, file, block string, data any) {
+	tmpl, err := r.fragment(file)
+	if err != nil {
+		http.Error(w, "template error", http.StatusInternalServerError)
+		return
+	}
+	var buf bytes.Buffer
+	if err := tmpl.ExecuteTemplate(&buf, block, data); err != nil {
 		http.Error(w, "template render error", http.StatusInternalServerError)
 		return
 	}

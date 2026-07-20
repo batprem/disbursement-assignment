@@ -24,6 +24,25 @@ type storeIface interface {
 	GetUserByID(ctx context.Context, id int64) (domain.User, error)
 	SetUserLocale(ctx context.Context, id int64, locale string) error
 	ListRequestsByRequester(ctx context.Context, requesterID int64) ([]domain.Request, error)
+
+	// Requests & line items (US1).
+	CreateDraft(ctx context.Context, requesterID int64, title, note string) (int64, error)
+	GetRequest(ctx context.Context, id int64) (domain.Request, error)
+	ListLineItems(ctx context.Context, requestID int64) ([]domain.LineItem, error)
+	UpdateDraftMeta(ctx context.Context, id, ownerID int64, title, note string) error
+	AddLineItem(ctx context.Context, requestID, ownerID int64, li domain.LineItem) error
+	DeleteLineItem(ctx context.Context, requestID, lineID, ownerID int64) error
+	SubmitRequest(ctx context.Context, id, ownerID int64) error
+	WithdrawRequest(ctx context.Context, id, ownerID int64) error
+
+	// Approvals (US2).
+	ListApprovalsFor(ctx context.Context, approverID int64) ([]domain.Request, error)
+	CountApprovalsFor(ctx context.Context, approverID int64) (int, error)
+	ApproveRequest(ctx context.Context, id, approverID int64) (domain.Status, error)
+	RejectRequest(ctx context.Context, id, approverID int64, reason string) error
+
+	// Audit trail (US6).
+	ListAuditTrail(ctx context.Context, requestID int64) ([]domain.AuditRecord, error)
 }
 
 // Server wires the handlers to their dependencies.
@@ -32,19 +51,29 @@ type Server struct {
 	sessions    *scs.SessionManager
 	renderer    *render.Renderer
 	bundle      *i18n.Bundle
+	notifier    Notifier
 	frontendDir string
 	devMode     bool
 }
 
-// NewServer constructs the web server.
+// NewServer constructs the web server with a no-op notifier (US4 wiring lands
+// later via SetNotifier).
 func NewServer(st storeIface, sm *scs.SessionManager, rd *render.Renderer, bundle *i18n.Bundle, frontendDir string, devMode bool) *Server {
 	return &Server{
 		store:       st,
 		sessions:    sm,
 		renderer:    rd,
 		bundle:      bundle,
+		notifier:    noopNotifier{},
 		frontendDir: frontendDir,
 		devMode:     devMode,
+	}
+}
+
+// SetNotifier replaces the outbound notifier (used once US4 email wiring exists).
+func (s *Server) SetNotifier(n Notifier) {
+	if n != nil {
+		s.notifier = n
 	}
 }
 
@@ -82,6 +111,23 @@ func (s *Server) Router() http.Handler {
 			r.Use(s.requireAuth)
 			r.Get("/", s.getDashboard)
 			r.Get("/requests", s.getDashboard)
+
+			// Requests — draft authoring & lifecycle (US1).
+			r.Get("/requests/new", s.getNewRequest)
+			r.Post("/requests", s.postCreateRequest)
+			r.Get("/requests/{id}", s.getRequest)
+			r.Get("/requests/{id}/edit", s.getEditRequest)
+			r.Post("/requests/{id}", s.postUpdateRequest)
+			r.Post("/requests/{id}/lines", s.postAddLine)
+			r.Post("/requests/{id}/lines/{lineId}/delete", s.postDeleteLine)
+			r.Post("/requests/{id}/submit", s.postSubmitRequest)
+			r.Post("/requests/{id}/withdraw", s.postWithdrawRequest)
+
+			// Approvals — manager & finance (US2).
+			r.With(s.requireRole(domain.RoleManager, domain.RoleFinance, domain.RoleAdmin)).
+				Get("/approvals", s.getApprovals)
+			r.Post("/requests/{id}/approve", s.postApprove)
+			r.Post("/requests/{id}/reject", s.postReject)
 		})
 	})
 

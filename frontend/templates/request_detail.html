@@ -1,0 +1,57 @@
+{{define "content"}}
+{{$loc := .Locale}}
+<div class="page-head">
+  <h1>{{.Request.Title}}</h1>
+  <span class="status status-{{.Request.Status}}">{{t $loc (printf "status.%s" .Request.Status)}}</span>
+</div>
+
+{{if .Request.Note}}<p class="note">{{.Request.Note}}</p>{{end}}
+
+<div class="card">
+  <h2>{{t $loc "line.heading"}}</h2>
+  {{template "lines" .}}
+</div>
+
+<div class="card actions-bar">
+  {{if .CanEdit}}<a class="btn" href="/requests/{{.Request.ID}}/edit">{{t $loc "request.edit"}}</a>{{end}}
+  {{if .CanSubmit}}
+  <form method="post" action="/requests/{{.Request.ID}}/submit">{{.CSRFField}}<button type="submit">{{t $loc "request.submit"}}</button></form>
+  {{end}}
+  {{if .CanWithdraw}}
+  <form method="post" action="/requests/{{.Request.ID}}/withdraw">{{.CSRFField}}<button class="secondary" type="submit">{{t $loc "request.withdraw"}}</button></form>
+  {{end}}
+</div>
+
+{{if .CanAct}}
+<div class="card approve-box">
+  <h2>{{t $loc "approvals.decision"}}</h2>
+  <div class="actions-bar">
+    <form method="post" action="/requests/{{.Request.ID}}/approve">{{.CSRFField}}<button type="submit">{{t $loc "approvals.approve"}}</button></form>
+  </div>
+  <form method="post" action="/requests/{{.Request.ID}}/reject" class="reject-form">
+    {{.CSRFField}}
+    <label for="reason">{{t $loc "approvals.reason"}}</label>
+    <textarea id="reason" name="reason" rows="2" required></textarea>
+    <button class="danger" type="submit">{{t $loc "approvals.reject"}}</button>
+  </form>
+</div>
+{{end}}
+
+<div class="card">
+  <h2>{{t $loc "audit.heading"}}</h2>
+  {{if .Audit}}
+  <ol class="audit-trail">
+    {{range .Audit}}
+    <li>
+      <span class="audit-action">{{t $loc (printf "action.%s" .Action)}}</span>
+      <span class="audit-actor">{{.ActorName}}</span>
+      <time>{{.OccurredAt.Format "2006-01-02 15:04"}}</time>
+      {{if .Reason}}<span class="audit-reason">{{.Reason}}</span>{{end}}
+    </li>
+    {{end}}
+  </ol>
+  {{else}}
+  <p class="muted">{{t $loc "audit.none"}}</p>
+  {{end}}
+</div>
+{{end}}
