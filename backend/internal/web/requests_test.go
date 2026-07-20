@@ -20,10 +20,11 @@ import (
 // harness bundles a running httptest server over the fakeStore for acceptance
 // tests that log in real users and drive the HTTP handlers.
 type harness struct {
-	t    *testing.T
-	st   *fakeStore
-	ts   *httptest.Server
-	hash string
+	t      *testing.T
+	st     *fakeStore
+	ts     *httptest.Server
+	hash   string
+	notify *recordingNotifier
 }
 
 func newHarness(t *testing.T) *harness {
@@ -40,9 +41,11 @@ func newHarness(t *testing.T) *harness {
 	sessions := scs.New()
 	renderer := render.New(frontendDir, bundle, true)
 	srv := NewServer(st, sessions, renderer, bundle, frontendDir, true)
+	notifier := &recordingNotifier{}
+	srv.SetNotifier(notifier)
 	ts := httptest.NewServer(srv.Router())
 	t.Cleanup(ts.Close)
-	return &harness{t: t, st: st, ts: ts, hash: string(hash)}
+	return &harness{t: t, st: st, ts: ts, hash: string(hash), notify: notifier}
 }
 
 func (h *harness) addUser(id int64, username string, role domain.Role, managerID *int64) domain.User {

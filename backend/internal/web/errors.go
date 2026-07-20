@@ -29,6 +29,18 @@ func errorInfo(err error) (int, string) {
 		return http.StatusUnprocessableEntity, "error.reason_required"
 	case errors.Is(err, domain.ErrInvalidAmount):
 		return http.StatusUnprocessableEntity, "error.invalid_amount"
+	case errors.Is(err, domain.ErrSelfManager):
+		return http.StatusUnprocessableEntity, "error.self_manager"
+	case errors.Is(err, domain.ErrManagerCycle):
+		return http.StatusUnprocessableEntity, "error.manager_cycle"
+	case errors.Is(err, domain.ErrIneligibleApprover):
+		return http.StatusUnprocessableEntity, "error.ineligible_approver"
+	case errors.Is(err, domain.ErrUsernameTaken):
+		return http.StatusUnprocessableEntity, "error.username_taken"
+	case errors.Is(err, domain.ErrInvalidRole):
+		return http.StatusUnprocessableEntity, "error.invalid_role"
+	case errors.Is(err, domain.ErrThresholdInvalid):
+		return http.StatusUnprocessableEntity, "error.threshold_invalid"
 	default:
 		return http.StatusInternalServerError, "error.internal"
 	}

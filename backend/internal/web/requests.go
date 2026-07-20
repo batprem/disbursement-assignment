@@ -79,16 +79,19 @@ func (s *Server) postCreateRequest(w http.ResponseWriter, r *http.Request) {
 // requestDetailPage is the read view of a request.
 type requestDetailPage struct {
 	shellData
-	Request     domain.Request
-	Lines       []domain.LineItem
-	Audit       []domain.AuditRecord
-	IsOwner     bool
-	CanEdit     bool
-	CanSubmit   bool
-	CanWithdraw bool
-	CanCancel   bool // owner may cancel (draft/submitted, no approval yet)
-	CanPay      bool // finance may mark an approved request paid
-	CanAct      bool // current user is the current approver
+	Request       domain.Request
+	Lines         []domain.LineItem
+	Audit         []domain.AuditRecord
+	IsOwner       bool
+	CanEdit       bool
+	CanSubmit     bool
+	CanWithdraw   bool
+	CanCancel     bool // owner may cancel (draft/submitted, no approval yet)
+	CanPay        bool // finance may mark an approved request paid
+	CanAct        bool // current user is the current approver
+	IsAdmin       bool // admin sees override controls (reassign / force-status)
+	Approvers     []domain.User
+	ForceStatuses []domain.Status
 }
 
 // getRequest renders a request's detail page with its lines, total, status, and
@@ -134,6 +137,22 @@ func (s *Server) getRequest(w http.ResponseWriter, r *http.Request) {
 		CanCancel:   owner && (req.Status == domain.StatusDraft || req.Status == domain.StatusSubmitted),
 		CanPay:      u.Role == domain.RoleFinance && req.Status == domain.StatusApproved,
 		CanAct:      req.CurrentApproverID != nil && *req.CurrentApproverID == u.ID,
+		IsAdmin:     u.Role == domain.RoleAdmin,
+	}
+	// Admins get the override controls; load the approver candidates for the
+	// reassign picker and the forceable status set.
+	if page.IsAdmin {
+		if users, err := s.store.ListUsers(r.Context()); err == nil {
+			eligible := make([]domain.User, 0, len(users))
+			for _, cand := range users {
+				if cand.Active && cand.ID != req.RequesterID &&
+					(cand.Role == domain.RoleManager || cand.Role == domain.RoleFinance || cand.Role == domain.RoleAdmin) {
+					eligible = append(eligible, cand)
+				}
+			}
+			page.Approvers = eligible
+		}
+		page.ForceStatuses = domain.ForceableStatuses()
 	}
 	s.renderer.Page(w, http.StatusOK, "request_detail", page)
 }

@@ -1,0 +1,45 @@
+{{define "content"}}
+{{$loc := .Locale}}
+<div class="page-head">
+  <h1>{{t $loc "admin.settings_title"}}</h1>
+  <a class="btn secondary" href="/admin/users">{{t $loc "admin.users_title"}}</a>
+</div>
+
+<div class="card">
+  <h2>{{t $loc "admin.threshold_heading"}}</h2>
+  <p>{{t $loc "admin.threshold_current"}}: <strong>{{thb .ThresholdSatang}} {{t $loc "common.thb"}}</strong></p>
+  <form method="post" action="/admin/settings/threshold" class="form-inline">
+    {{.CSRFField}}
+    <label for="threshold">{{t $loc "admin.threshold_new"}}</label>
+    <input id="threshold" name="threshold" inputmode="decimal" required>
+    <button type="submit">{{t $loc "request.save"}}</button>
+  </form>
+  <p class="muted">{{t $loc "admin.threshold_hint"}}</p>
+</div>
+
+<div class="card">
+  <h2>{{t $loc "admin.threshold_history"}}</h2>
+  {{if .History}}
+  <table>
+    <thead>
+      <tr>
+        <th>{{t $loc "admin.threshold_value"}}</th>
+        <th>{{t $loc "admin.changed_by"}}</th>
+        <th>{{t $loc "admin.changed_at"}}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{range .History}}
+      <tr>
+        <td>{{thb .ThresholdSatang}} {{t $loc "common.thb"}}</td>
+        <td>{{if .ChangedByName}}{{.ChangedByName}}{{else}}<span class="muted">—</span>{{end}}</td>
+        <td><time>{{.ChangedAt.Format "2006-01-02 15:04"}}</time></td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+  {{else}}
+  <p class="muted">{{t $loc "admin.threshold_no_history"}}</p>
+  {{end}}
+</div>
+{{end}}

@@ -21,6 +21,7 @@ type fakeStore struct {
 	lines       map[int64][]domain.LineItem
 	audit       map[int64][]domain.AuditRecord
 	threshold   int64
+	history     []domain.SettingsHistory
 	reqSeq      int64
 	lineSeq     int64
 	clock       int64 // monotonic tick for deterministic audit ordering
@@ -444,4 +445,166 @@ func (f *fakeStore) ListAuditTrail(_ context.Context, requestID int64) ([]domain
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	return append([]domain.AuditRecord(nil), f.audit[requestID]...), nil
+}
+
+// --- Administration (US7) ---------------------------------------------------
+
+func (f *fakeStore) ListUsers(_ context.Context) ([]domain.User, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	out := make([]domain.User, 0, len(f.usersByID))
+	for _, u := range f.usersByID {
+		out = append(out, u)
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].ID < out[j].ID })
+	return out, nil
+}
+
+// managerOfLocked reads a user's manager id for cycle validation.
+func (f *fakeStore) managerOfLocked(id int64) (*int64, bool) {
+	u, ok := f.usersByID[id]
+	if !ok {
+		return nil, false
+	}
+	return u.ManagerID, true
+}
+
+func (f *fakeStore) CreateUser(_ context.Context, u domain.User) (int64, error) {
+	if !u.Role.Valid() {
+		return 0, domain.ErrInvalidRole
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if _, exists := f.usersByName[u.Username]; exists {
+		return 0, domain.ErrUsernameTaken
+	}
+	if u.ManagerID != nil {
+		if err := domain.ValidateManagerChain(0, u.ManagerID, f.managerOfLocked); err != nil {
+			return 0, err
+		}
+	}
+	var maxID int64
+	for id := range f.usersByID {
+		if id > maxID {
+			maxID = id
+		}
+	}
+	u.ID = maxID + 1
+	f.usersByID[u.ID] = u
+	f.usersByName[u.Username] = u
+	return u.ID, nil
+}
+
+func (f *fakeStore) UpdateUser(_ context.Context, id int64, role domain.Role, managerID *int64, email string, active bool, newPasswordHash string) error {
+	if !role.Valid() {
+		return domain.ErrInvalidRole
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	u, ok := f.usersByID[id]
+	if !ok {
+		return store.ErrNotFound
+	}
+	if err := domain.ValidateManagerChain(id, managerID, f.managerOfLocked); err != nil {
+		return err
+	}
+	u.Role = role
+	u.ManagerID = managerID
+	u.Email = email
+	u.Active = active
+	if newPasswordHash != "" {
+		u.PasswordHash = newPasswordHash
+	}
+	f.usersByID[id] = u
+	f.usersByName[u.Username] = u
+	return nil
+}
+
+func (f *fakeStore) GetThreshold(_ context.Context) (int64, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.threshold, nil
+}
+
+func (f *fakeStore) ListSettingsHistory(_ context.Context) ([]domain.SettingsHistory, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	out := append([]domain.SettingsHistory(nil), f.history...)
+	sort.Slice(out, func(i, j int) bool { return out[i].ChangedAt.After(out[j].ChangedAt) })
+	return out, nil
+}
+
+func (f *fakeStore) UpdateThreshold(_ context.Context, satang, adminID int64) error {
+	if satang <= 0 {
+		return domain.ErrThresholdInvalid
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.threshold = satang
+	by := adminID
+	f.history = append(f.history, domain.SettingsHistory{
+		ID:              int64(len(f.history) + 1),
+		ThresholdSatang: satang,
+		ChangedBy:       &by,
+		ChangedByName:   f.usersByID[adminID].DisplayName,
+		ChangedAt:       f.tick(),
+	})
+	return nil
+}
+
+func (f *fakeStore) ReassignApprover(_ context.Context, requestID, newApproverID, adminID int64, reason string) error {
+	if reason == "" {
+		return domain.ErrReasonRequired
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	r, ok := f.requests[requestID]
+	if !ok {
+		return store.ErrNotFound
+	}
+	if r.Status != domain.StatusSubmitted && r.Status != domain.StatusAwaitingFinance {
+		return domain.ErrInvalidTransition
+	}
+	target, ok := f.usersByID[newApproverID]
+	if !ok {
+		return store.ErrNotFound
+	}
+	if err := domain.EnsureEligibleApprover(target, r.RequesterID); err != nil {
+		return err
+	}
+	r.CurrentApproverID = &newApproverID
+	f.appendAuditLocked(requestID, adminID, domain.ActionAdminReassign, reason)
+	return nil
+}
+
+func (f *fakeStore) ForceStatus(_ context.Context, requestID int64, target domain.Status, adminID int64, reason string) error {
+	if reason == "" {
+		return domain.ErrReasonRequired
+	}
+	if !domain.IsForceable(target) {
+		return domain.ErrInvalidTransition
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	r, ok := f.requests[requestID]
+	if !ok {
+		return store.ErrNotFound
+	}
+	if r.Status == target {
+		return domain.ErrInvalidTransition
+	}
+	r.Status = target
+	if target != domain.StatusSubmitted && target != domain.StatusAwaitingFinance {
+		r.CurrentApproverID = nil
+	}
+	if target == domain.StatusApproved && r.ApprovedAt == nil {
+		now := f.tick()
+		r.ApprovedAt = &now
+	}
+	if target == domain.StatusPaid && r.PaidAt == nil {
+		now := f.tick()
+		r.PaidAt = &now
+	}
+	f.appendAuditLocked(requestID, adminID, domain.ActionAdminOverride, reason)
+	return nil
 }

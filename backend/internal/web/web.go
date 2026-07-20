@@ -49,6 +49,16 @@ type storeIface interface {
 
 	// Audit trail (US6).
 	ListAuditTrail(ctx context.Context, requestID int64) ([]domain.AuditRecord, error)
+
+	// Administration (US7).
+	ListUsers(ctx context.Context) ([]domain.User, error)
+	CreateUser(ctx context.Context, u domain.User) (int64, error)
+	UpdateUser(ctx context.Context, id int64, role domain.Role, managerID *int64, email string, active bool, newPasswordHash string) error
+	GetThreshold(ctx context.Context) (int64, error)
+	ListSettingsHistory(ctx context.Context) ([]domain.SettingsHistory, error)
+	UpdateThreshold(ctx context.Context, satang, adminID int64) error
+	ReassignApprover(ctx context.Context, requestID, newApproverID, adminID int64, reason string) error
+	ForceStatus(ctx context.Context, requestID int64, target domain.Status, adminID int64, reason string) error
 }
 
 // Server wires the handlers to their dependencies.
@@ -140,6 +150,18 @@ func (s *Server) Router() http.Handler {
 			r.With(s.requireRole(domain.RoleFinance)).Group(func(r chi.Router) {
 				r.Post("/requests/{id}/pay", s.postPay)
 				r.Get("/exports/payment-run", s.getPaymentRun)
+			})
+
+			// Administration — users, threshold, overrides (US7).
+			r.With(s.requireRole(domain.RoleAdmin)).Group(func(r chi.Router) {
+				r.Get("/admin/users", s.getAdminUsers)
+				r.Post("/admin/users", s.postAdminCreateUser)
+				r.Get("/admin/users/{id}", s.getAdminUserForm)
+				r.Post("/admin/users/{id}", s.postAdminUpdateUser)
+				r.Get("/admin/settings", s.getAdminSettings)
+				r.Post("/admin/settings/threshold", s.postAdminThreshold)
+				r.Post("/admin/requests/{id}/reassign", s.postAdminReassign)
+				r.Post("/admin/requests/{id}/force-status", s.postAdminForceStatus)
 			})
 		})
 	})

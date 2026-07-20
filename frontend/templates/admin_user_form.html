@@ -1,0 +1,57 @@
+{{define "content"}}
+{{$loc := .Locale}}
+{{$u := .User}}
+<div class="page-head">
+  <h1>{{if .Editing}}{{t $loc "admin.user_edit_title"}}{{else}}{{t $loc "admin.user_new_title"}}{{end}}</h1>
+  <a class="btn secondary" href="/admin/users">{{t $loc "common.back"}}</a>
+</div>
+
+{{with .Error}}<div class="flash flash-error">{{.}}</div>{{end}}
+
+<form method="post" action="{{if .Editing}}/admin/users/{{$u.ID}}{{else}}/admin/users{{end}}" class="card form-stack">
+  {{.CSRFField}}
+
+  {{if .Editing}}
+  <p><strong>{{t $loc "admin.username"}}:</strong> {{$u.Username}} &nbsp; <strong>{{t $loc "admin.display_name"}}:</strong> {{$u.DisplayName}}</p>
+  {{else}}
+  <label for="username">{{t $loc "admin.username"}}</label>
+  <input id="username" name="username" value="{{$u.Username}}" required>
+
+  <label for="display_name">{{t $loc "admin.display_name"}}</label>
+  <input id="display_name" name="display_name" value="{{$u.DisplayName}}" required>
+  {{end}}
+
+  <label for="email">{{t $loc "admin.email"}}</label>
+  <input id="email" type="email" name="email" value="{{$u.Email}}" required>
+
+  <label for="role">{{t $loc "admin.role"}}</label>
+  <select id="role" name="role">
+    {{range .Roles}}<option value="{{.}}" {{if eq . $u.Role}}selected{{end}}>{{t $loc (printf "role.%s" .)}}</option>{{end}}
+  </select>
+
+  <label for="manager_id">{{t $loc "admin.manager"}}</label>
+  <select id="manager_id" name="manager_id">
+    <option value="">{{t $loc "admin.no_manager"}}</option>
+    {{range .Managers}}<option value="{{.ID}}" {{if eq .ID $.SelectedManager}}selected{{end}}>{{.DisplayName}} ({{t $loc (printf "role.%s" .Role)}})</option>{{end}}
+  </select>
+
+  <label for="locale">{{t $loc "admin.locale"}}</label>
+  <select id="locale" name="locale">
+    {{range .Locales}}<option value="{{.}}" {{if eq . $u.Locale}}selected{{end}}>{{t $loc (printf "locale.%s" .)}}</option>{{end}}
+  </select>
+
+  {{if .Editing}}
+  <label class="checkbox"><input type="checkbox" name="active" value="on" {{if $u.Active}}checked{{end}}> {{t $loc "admin.active"}}</label>
+  <label for="password">{{t $loc "admin.reset_password"}}</label>
+  <input id="password" type="password" name="password" autocomplete="new-password">
+  <p class="muted">{{t $loc "admin.reset_password_hint"}}</p>
+  {{else}}
+  <label for="password">{{t $loc "admin.password"}}</label>
+  <input id="password" type="password" name="password" autocomplete="new-password" required>
+  {{end}}
+
+  <div class="actions-bar">
+    <button type="submit">{{if .Editing}}{{t $loc "request.save"}}{{else}}{{t $loc "admin.create_user"}}{{end}}</button>
+  </div>
+</form>
+{{end}}
