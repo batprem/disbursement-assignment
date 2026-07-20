@@ -1,0 +1,3 @@
+# Go monolith with server-rendered HTMX UI, deployed via Docker Compose
+
+The pilot is a single Go application serving server-rendered HTML, with HTMX for dynamic interactions (line-item editing, pending-queue badges), running alongside its database as containers via Docker Compose on an internal VM. We chose this over a SPA + REST API (more moving parts than a single-team internal pilot warrants) and over Python/Django (Go's single static binary keeps the container image and ops surface minimal for IT hand-off). If external integrations (LINE, mobile) arrive later, a JSON API layer can be added to the same binary.
