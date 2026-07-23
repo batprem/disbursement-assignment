@@ -14,6 +14,7 @@
     {{if .User}}
       <a href="/requests">{{t .Locale "nav.my_requests"}}</a>
       {{if .User.IsApprover}}<a href="/approvals">{{t .Locale "nav.approvals"}}{{if gt .PendingCount 0}} <span class="badge">{{.PendingCount}}</span>{{end}}</a>{{end}}
+      <a href="/reports">{{t .Locale "reports.title"}}</a>
       {{if .User.IsFinance}}<a href="/exports/payment-run">{{t .Locale "nav.export"}}</a>{{end}}
       {{if .User.IsAdmin}}<a href="/admin/users">{{t .Locale "nav.admin"}}</a>{{end}}
     {{end}}

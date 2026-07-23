@@ -447,6 +447,47 @@ func (f *fakeStore) ListAuditTrail(_ context.Context, requestID int64) ([]domain
 	return append([]domain.AuditRecord(nil), f.audit[requestID]...), nil
 }
 
+// SearchRequests implements the report search over the in-memory data: it
+// applies each non-zero filter field and enriches rows with the requester's
+// display name, newest first. Visibility scoping stays in the web layer.
+func (f *fakeStore) SearchRequests(_ context.Context, filt domain.RequestFilter) ([]domain.ReportRow, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	var out []domain.ReportRow
+	for _, r := range f.requests {
+		if filt.Status != "" && r.Status != filt.Status {
+			continue
+		}
+		if filt.Category != "" {
+			has := false
+			for _, li := range f.lines[r.ID] {
+				if li.Category == filt.Category {
+					has = true
+					break
+				}
+			}
+			if !has {
+				continue
+			}
+		}
+		if filt.From != nil && r.CreatedAt.Before(*filt.From) {
+			continue
+		}
+		if filt.To != nil && r.CreatedAt.After(*filt.To) {
+			continue
+		}
+		if filt.Requester != "" && f.usersByID[r.RequesterID].Username != filt.Requester {
+			continue
+		}
+		out = append(out, domain.ReportRow{
+			Request:       *r,
+			RequesterName: f.usersByID[r.RequesterID].DisplayName,
+		})
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].ID > out[j].ID })
+	return out, nil
+}
+
 // --- Administration (US7) ---------------------------------------------------
 
 func (f *fakeStore) ListUsers(_ context.Context) ([]domain.User, error) {
