@@ -50,6 +50,9 @@ type storeIface interface {
 	// Audit trail (US6).
 	ListAuditTrail(ctx context.Context, requestID int64) ([]domain.AuditRecord, error)
 
+	// Reporting (US8).
+	SearchRequests(ctx context.Context, f domain.RequestFilter) ([]domain.ReportRow, error)
+
 	// Administration (US7).
 	ListUsers(ctx context.Context) ([]domain.User, error)
 	CreateUser(ctx context.Context, u domain.User) (int64, error)
@@ -151,6 +154,10 @@ func (s *Server) Router() http.Handler {
 				r.Post("/requests/{id}/pay", s.postPay)
 				r.Get("/exports/payment-run", s.getPaymentRun)
 			})
+
+			// Reporting — filterable list + side-effect-free CSV export (US8).
+			r.Get("/reports", s.getReports)
+			r.Get("/reports/export.csv", s.getReportsCSV)
 
 			// Administration — users, threshold, overrides (US7).
 			r.With(s.requireRole(domain.RoleAdmin)).Group(func(r chi.Router) {

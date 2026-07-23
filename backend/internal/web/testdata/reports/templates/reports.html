@@ -1,0 +1,7 @@
+{{define "content"}}TOTAL:{{.TotalSatang}}
+FILTERS:{{.Filters.Status}}|{{.Filters.Category}}|{{.Filters.From}}|{{.Filters.To}}|{{.Filters.Requester}}
+STATUSOPTS:{{range .Statuses}}{{.}},{{end}}
+CATOPTS:{{range .Categories}}{{.}},{{end}}
+REQUESTERS:{{range .Requesters}}{{.Username}},{{end}}
+{{range .Rows}}ROW:{{.ID}}|{{.RequesterName}}|{{.Title}}|{{.Status}}|{{.TotalSatang}}
+{{end}}{{end}}

@@ -45,3 +45,10 @@ label { display:block; margin:.6rem 0 .2rem; font-size:.9rem; color:var(--muted)
 .total { font-size:1.15rem; font-weight:700; }
 .audit li { margin:.25rem 0; font-size:.9rem; }
 .login-box { max-width:22rem; margin:4rem auto; }
+.filters { display:flex; flex-wrap:wrap; gap:.75rem 1rem; align-items:flex-end; }
+.filters .field { flex:1 1 10rem; max-width:15rem; }
+.filters .field label { margin-top:0; }
+.filters .filter-actions { display:flex; gap:.5rem; align-items:center; }
+tbody tr { transition:background .12s ease; }
+tbody tr:hover { background:#f3f6f9; }
+tfoot td { border-bottom:none; font-weight:700; }

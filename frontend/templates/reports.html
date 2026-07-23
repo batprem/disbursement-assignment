@@ -1,0 +1,83 @@
+{{define "content"}}
+{{$loc := .Locale}}
+{{$fs := .Filters}}
+
+<div class="page-head">
+  <h1>{{t $loc "reports.title"}}</h1>
+  <a class="btn secondary" href="/reports/export.csv?status={{$fs.Status}}&amp;category={{$fs.Category}}&amp;from={{$fs.From}}&amp;to={{$fs.To}}&amp;requester={{$fs.Requester}}">{{t $loc "reports.export"}}</a>
+</div>
+
+<form class="card filters" method="get" action="/reports">
+  <div class="field">
+    <label for="filter-status">{{t $loc "reports.filter.status"}}</label>
+    <select id="filter-status" name="status">
+      <option value="">—</option>
+      {{range .Statuses}}<option value="{{.}}"{{if eq . $fs.Status}} selected{{end}}>{{t $loc (printf "status.%s" .)}}</option>{{end}}
+    </select>
+  </div>
+  <div class="field">
+    <label for="filter-category">{{t $loc "reports.filter.category"}}</label>
+    <select id="filter-category" name="category">
+      <option value="">—</option>
+      {{range .Categories}}<option value="{{.}}"{{if eq . $fs.Category}} selected{{end}}>{{t $loc (printf "category.%s" .)}}</option>{{end}}
+    </select>
+  </div>
+  {{if .Requesters}}
+  <div class="field">
+    <label for="filter-requester">{{t $loc "reports.filter.requester"}}</label>
+    <select id="filter-requester" name="requester">
+      <option value="">—</option>
+      {{range .Requesters}}<option value="{{.Username}}"{{if eq .Username $fs.Requester}} selected{{end}}>{{.Username}}</option>{{end}}
+    </select>
+  </div>
+  {{end}}
+  <div class="field">
+    <label for="filter-from">{{t $loc "reports.filter.from"}}</label>
+    <input type="date" id="filter-from" name="from" value="{{$fs.From}}">
+  </div>
+  <div class="field">
+    <label for="filter-to">{{t $loc "reports.filter.to"}}</label>
+    <input type="date" id="filter-to" name="to" value="{{$fs.To}}">
+  </div>
+  <div class="filter-actions">
+    <button type="submit">{{t $loc "reports.filter.apply"}}</button>
+    <a class="btn secondary" href="/reports">{{t $loc "reports.filter.reset"}}</a>
+  </div>
+</form>
+
+{{if .Rows}}
+<table>
+  <thead>
+    <tr>
+      <th>{{t $loc "reports.col.id"}}</th>
+      <th>{{t $loc "reports.col.requester"}}</th>
+      <th>{{t $loc "reports.col.title"}}</th>
+      <th>{{t $loc "reports.col.status"}}</th>
+      <th class="num">{{t $loc "reports.col.total"}}</th>
+      <th>{{t $loc "reports.col.created"}}</th>
+    </tr>
+  </thead>
+  <tbody>
+    {{range .Rows}}
+    <tr>
+      <td class="muted">{{.ID}}</td>
+      <td>{{.RequesterName}}</td>
+      <td><a href="/requests/{{.ID}}">{{.Title}}</a></td>
+      <td><span class="status status-{{.Status}}">{{t $loc (printf "status.%s" .Status)}}</span></td>
+      <td class="num">{{thb .TotalSatang}} {{t $loc "common.thb"}}</td>
+      <td><time datetime="{{.CreatedAt.Format "2006-01-02"}}">{{.CreatedAt.Format "2006-01-02"}}</time></td>
+    </tr>
+    {{end}}
+  </tbody>
+  <tfoot>
+    <tr>
+      <td colspan="4">{{t $loc "reports.total"}}</td>
+      <td class="num total">{{thb .TotalSatang}} {{t $loc "common.thb"}}</td>
+      <td></td>
+    </tr>
+  </tfoot>
+</table>
+{{else}}
+<div class="card muted">{{t $loc "reports.empty"}}</div>
+{{end}}
+{{end}}
