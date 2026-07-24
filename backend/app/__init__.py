@@ -1,0 +1,1 @@
+"""Disbursement system — backend application package (KAN-2 foundation)."""

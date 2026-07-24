@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบเบิกจ่าย — Disbursement System</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="hero">
+      <h1>ระบบเบิกจ่าย</h1>
+      <p class="subtitle">Disbursement System — รุ่นทดสอบ (pilot)</p>
+    </header>
+
+    <section class="card" id="status-card">
+      <h2>สถานะระบบ</h2>
+      <p id="health" class="status loading">กำลังตรวจสอบ…</p>
+    </section>
+
+    <section class="card">
+      <h2>บทบาทผู้ใช้งาน</h2>
+      <ul id="roles" class="roles"></ul>
+      <p class="meta">สกุลเงิน: <span id="currency">—</span></p>
+    </section>
+
+    <footer class="footnote">
+      <p>ฐานราก KAN-2 — หน้าจอจริงของฟีเจอร์ต่าง ๆ จะทยอยเพิ่ม (KAN-3 เป็นต้นไป)</p>
+    </footer>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
