@@ -1,0 +1,9 @@
+# Small-footprint stack (NFR-008): one language, one process, one DB file.
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+SQLAlchemy==2.0.36
+alembic==1.14.0
+pydantic==2.10.4
+pydantic-settings==2.7.0
+# passlib[bcrypt] will be added with KAN-3 (Auth & Login); kept out of the
+# foundation to avoid pulling a native build dep before it is needed.
